@@ -1,11 +1,34 @@
-var express = require('express');
-var router = express.Router();
-const ordersController = require("../controllers/orders.controller");
+const express = require("express");
+const router = express.Router();
+const orders = require("../controllers/orders.controller");
 
-router.get('/', ordersController.getAll);
-router.get('/:id', ordersController.getById);
-router.post('/', ordersController.insert);
-router.put('/:id', ordersController.update);
-router.delete('/:id', ordersController.delete);
+// ================= Thống kê =================
+
+router.get("/user/:userId", orders.getOrdersByUser);
+
+// Doanh thu theo tháng: /orders/revenue/monthly?year=2025
+router.get("/revenue/monthly", orders.getMonthlyRevenue);
+
+// Doanh thu theo ngày trong tháng: /orders/revenue/daily?year=2025&month=9
+router.get("/revenue/daily", orders.getDailyRevenue);
+router.get("/user/:userId/status", orders.getOrdersByUserAndStatus);
+
+// ================= CRUD =================
+router.get("/", orders.getAll);               // Lấy tất cả đơn hàng
+router.get("/:id", orders.getById);          // Lấy đơn hàng theo ID
+router.get("/:id/details", orders.getOrderWithItems); // Lấy chi tiết order kèm sản phẩm
+router.post("/", orders.create);             // Tạo đơn hàng mới
+router.put("/:id", orders.update);           // Cập nhật đơn hàng
+router.delete("/:id", orders.delete);        // Xóa đơn hàng
+
+// ================= Nghiệp vụ =================
+// Cập nhật trạng thái đơn hàng
+router.patch("/:id/status", orders.updateStatus);
+
+// Lấy danh sách đơn hàng pending
+router.get("/pending/list", orders.getPendingOrders);
+
+// Lấy danh sách đơn hàng non-pending
+router.get("/non-pending/list", orders.getNonPendingOrders);
 
 module.exports = router;

@@ -1,6 +1,6 @@
 const db = require("../common/db");
 
-const Products = (product) => {
+const Products = function (product) {
   this.product_id = product.product_id;
   this.category_id = product.category_id;
   this.product_name = product.product_name;
@@ -10,48 +10,83 @@ const Products = (product) => {
   this.status = product.status;
 };
 
-// Lấy tất cả sản phẩm
-Products.getAll = (callback) => {
-  const sql = "SELECT * FROM products";
-  db.query(sql, (err, result) => {
-    if (err) return callback(err);
-    callback(null, result);
+// ================= CRUD cơ bản =================
+Products.getAll = () => {
+  return new Promise((resolve, reject) => {
+    db.query("SELECT * FROM products", (err, result) => {
+      if (err) return reject(err);
+      resolve(result);
+    });
   });
 };
 
-// Lấy sản phẩm theo ID
-Products.getById = (id, callback) => {
-  const sql = "SELECT * FROM products WHERE product_id = ?";
-  db.query(sql, [id], (err, result) => {
-    if (err) return callback(err);
-    callback(null, result[0]);
+Products.getById = (id) => {
+  return new Promise((resolve, reject) => {
+    db.query("SELECT * FROM products WHERE product_id = ?", [id], (err, result) => {
+      if (err) return reject(err);
+      resolve(result[0]);
+    });
   });
 };
 
-// Thêm sản phẩm
-Products.insert = (product, callback) => {
-  const sql = "INSERT INTO products SET ?";
-  db.query(sql, product, (err, res) => {
-    if (err) return callback(err);
-    callback(null, { product_id: res.insertId, ...product });
+Products.insert = (product) => {
+  return new Promise((resolve, reject) => {
+    db.query("INSERT INTO products SET ?", product, (err, res) => {
+      if (err) return reject(err);
+      resolve({ product_id: res.insertId, ...product });
+    });
   });
 };
 
-// Cập nhật sản phẩm
-Products.update = (product, id, callback) => {
-  const sql = "UPDATE products SET ? WHERE product_id = ?";
-  db.query(sql, [product, id], (err, res) => {
-    if (err) return callback(err);
-    callback(null, { message: `Cập nhật sản phẩm id=${id} thành công` });
+Products.update = (product, id) => {
+  return new Promise((resolve, reject) => {
+    db.query("UPDATE products SET ? WHERE product_id = ?", [product, id], (err, res) => {
+      if (err) return reject(err);
+      resolve({ message: `Cập nhật sản phẩm id=${id} thành công` });
+    });
   });
 };
 
-// Xóa sản phẩm
-Products.delete = (id, callback) => {
-  const sql = "DELETE FROM products WHERE product_id = ?";
-  db.query(sql, [id], (err, res) => {
-    if (err) return callback(err);
-    callback(null, { message: `Xóa sản phẩm id=${id} thành công` });
+Products.delete = (id) => {
+  return new Promise((resolve, reject) => {
+    db.query("DELETE FROM products WHERE product_id = ?", [id], (err, res) => {
+      if (err) return reject(err);
+      resolve({ message: `Xóa sản phẩm id=${id} thành công` });
+    });
+  });
+};
+
+// ================= Nâng cao =================
+Products.getByCategory = (category_id) => {
+  return new Promise((resolve, reject) => {
+    db.query("SELECT * FROM products WHERE category_id = ?", [category_id], (err, result) => {
+      if (err) return reject(err);
+      resolve(result);
+    });
+  });
+};
+
+Products.searchByName = (keyword) => {
+  return new Promise((resolve, reject) => {
+    db.query("SELECT * FROM products WHERE product_name LIKE ?", [`%${keyword}%`], (err, result) => {
+      if (err) return reject(err);
+      resolve(result);
+    });
+  });
+};
+
+Products.getByCategoryName = (category_name) => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT p.* 
+      FROM products p
+      JOIN categories c ON p.category_id = c.category_id
+      WHERE c.category_name = ?
+    `;
+    db.query(sql, [category_name], (err, result) => {
+      if (err) return reject(err);
+      resolve(result);
+    });
   });
 };
 

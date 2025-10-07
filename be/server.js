@@ -52,7 +52,10 @@ const ordersRoutes = require('./routes/orders.route');
 const productsRoutes = require('./routes/products.route');
 const reviewsRoutes = require('./routes/reviews.route');
 const usersRoutes = require('./routes/users.route');
-
+const cartRoutes = require("./routes/cart.route");
+const authRoutes = require("./routes/auth.route");
+app.use("/auth", authRoutes);
+app.use("/cartss", cartRoutes);
 app.use('/categoriess', categoriesRoutes);
 app.use('/discountss', discountsRoutes);
 app.use('/order-discountss', order_discountsRoutes);

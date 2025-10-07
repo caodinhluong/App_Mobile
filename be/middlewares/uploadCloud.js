@@ -19,6 +19,7 @@ const storage = new CloudinaryStorage({
   },
 });
 
-const uploadCloud = multer({ storage });
+// Đây mới là instance của multer
+const upload = multer({ storage });
 
-module.exports = uploadCloud;
+module.exports = upload;

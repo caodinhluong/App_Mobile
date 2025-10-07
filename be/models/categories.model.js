@@ -1,58 +1,69 @@
 const db = require("../common/db");
-const categories = (categories) => {
-this.category_id = categories.category_id;
-this.category_name = categories.category_name;
+
+const Categories = function (categories) {
+  this.category_id = categories.category_id;
+  this.category_name = categories.category_name;
 };
-categories.getById = (id, callback) => {
-  const sqlString = "SELECT * FROM categories WHERE id = ? ";
-  db.query(sqlString, id, (err, result) => {
+
+// Lấy danh mục theo ID
+Categories.getById = (category_id, callback) => {
+  const sqlString = "SELECT * FROM categories WHERE category_id = ?";
+  db.query(sqlString, [category_id], (err, result) => {
     if (err) {
-      return callback(err);
+      return callback(err, null);
     }
-    callback(result);
+    callback(null, result[0]); // Trả về bản ghi đầu tiên (nếu có)
   });
 };
 
-categories.getAll = (callback) => {
-  const sqlString = "SELECT * FROM categories ";
+// Lấy tất cả danh mục
+Categories.getAll = (callback) => {
+  const sqlString = "SELECT * FROM categories";
   db.query(sqlString, (err, result) => {
     if (err) {
-      return callback(err);
+      return callback(err, null);
     }
-    callback(result);
+    callback(null, result);
   });
 };
 
-categories.insert = (categories, callBack) => {
+// Thêm danh mục mới
+Categories.insert = (categories, callback) => {
   const sqlString = "INSERT INTO categories SET ?";
   db.query(sqlString, categories, (err, res) => {
     if (err) {
-      callBack(err);
-      return;
+      return callback(err, null);
     }
-    callBack({ id: res.insertId, ...categories });
+    callback(null, { category_id: res.insertId, ...categories });
   });
 };
 
-categories.update = (categories, id, callBack) => {
-  const sqlString = "UPDATE categories SET ? WHERE id = ?";
-  db.query(sqlString, [categories, id], (err, res) => {
+// Cập nhật danh mục
+Categories.update = (categories, category_id, callback) => {
+  const sqlString = "UPDATE categories SET ? WHERE category_id = ?";
+  db.query(sqlString, [categories, category_id], (err, res) => {
     if (err) {
-      callBack(err);
-      return;
+      return callback(err, null);
     }
-    callBack("cập nhật nhân viên id = " + id + " thành công");
+    if (res.affectedRows === 0) {
+      return callback(new Error("Không tìm thấy danh mục với category_id = " + category_id), null);
+    }
+    callback(null, { message: `Cập nhật danh mục với category_id = ${category_id} thành công` });
   });
 };
 
-categories.delete = (id, callBack) => {
-  db.query("DELETE FROM categories WHERE id = ?", id, (err, res) => {
+// Xóa danh mục
+Categories.delete = (category_id, callback) => {
+  const sqlString = "DELETE FROM categories WHERE category_id = ?";
+  db.query(sqlString, [category_id], (err, res) => {
     if (err) {
-      callBack(err);
-      return;
+      return callback(err, null);
     }
-    callBack("xóa nhân viên id = " + id + " thành công");
+    if (res.affectedRows === 0) {
+      return callback(new Error("Không tìm thấy danh mục với category_id = " + category_id), null);
+    }
+    callback(null, { message: `Xóa danh mục với category_id = ${category_id} thành công` });
   });
 };
 
-module.exports = categories;
+module.exports = Categories;
